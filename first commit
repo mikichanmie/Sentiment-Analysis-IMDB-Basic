@@ -1,0 +1,50 @@
+from google.colab import files
+files.upload()
+
+import pandas as pd
+dataset = pd.read_csv('dataset.csv', encoding = 'latin1')
+
+import string
+import re
+def wp(text):
+    test = str(text)
+    text = re.sub('https?://\S+|www\.\S+', '', text)
+    text = re.sub('<.*?>+', '', text)
+    text = re.sub('[%s]' % re.escape(string.punctuation), '', text)
+    text = re.sub('\n', '', text)
+    text = re.sub('\w*\d\w*', '', text)
+    return text
+x_train = x_train.apply(wp)
+x_test = x_test.apply(wp)
+
+from sklearn.model_selection import train_test_split
+x_train,x_test,y_train,y_test = train_test_split(dataset['review'],dataset['sentiment'],test_size = 0.2, random_state = 0)
+
+from sklearn.preprocessing import LabelEncoder
+le = LabelEncoder()
+y_train = le.fit_transform(y_train)
+y_test = le.transform(y_test)
+
+from sklearn.feature_extraction.text import TfidfVectorizer
+vec = TfidfVectorizer()
+x_train = vec.fit_transform(x_train)
+x_test = vec.transform(x_test)
+
+from sklearn.linear_model import LogisticRegression
+model = LogisticRegression()
+model.fit(x_train,y_train)
+
+from sklearn.metrics import accuracy_score
+y_pred = model.predict(x_test)
+accuracy_score(y_test,y_pred)
+
+from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
+y_pred = model.predict(x_train)
+ConfusionMatrixDisplay.from_predictions(y_train,y_pred,normalize = 'true', values_format = '.0%')
+
+import joblib
+
+model = joblib.load('ชื่อไรก็ได้.pkl')
+
+import joblib
+joblib.dump(vec, 'pammie_vec_model.pkl')
